@@ -10,7 +10,8 @@
   "homepage": "https://github.com/atengk/mcp-server-rocketmq",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atengk/mcp-server-rocketmq.git"
+    "url": "git+https://github.com/atengk/mcp-server-rocketmq.git",
+    "directory": "npm/@atengk/mcp-server-rocketmq-linux-x64"
   },
   "license": "Apache-2.0",
   "author": "Ateng",

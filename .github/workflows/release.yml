@@ -264,16 +264,18 @@ jobs:
     name: 装配并发布 npm 原生多包
     needs: [build-native-matrix, github-release]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: 检出源码
         uses: actions/checkout@v4
 
-      - name: 设置 Node.js 22 并配置 npm 官方注册表
+      - name: 设置 Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24'
 
       - name: 下载 Linux x64 原生二进制
         uses: actions/download-artifact@v4
@@ -352,12 +354,9 @@ jobs:
       - name: 运行 npm 包装器跨平台调度回归测试 (接缝 3)
         run: node --test npm/test/cli.test.js
 
-      - name: 发布至 npm 官方注册表
-        if: env.NPM_TOKEN != ''
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: 发布至 npm 官方注册表 (OIDC Trusted Publishing)
         run: |
+          echo "node=$(node -v) npm=$(npm -v)"
           echo "=== 依次发布平台二进制子包与主协调包 ==="
           npm publish ./npm/@atengk/mcp-server-rocketmq-win32-x64 --access public
           npm publish ./npm/@atengk/mcp-server-rocketmq-linux-x64 --access public
@@ -365,10 +364,3 @@ jobs:
           npm publish ./npm/@atengk/mcp-server-rocketmq-darwin-arm64 --access public
           npm publish ./npm/@atengk/mcp-server-rocketmq --access public
           echo "=== npm 多包发布圆满完成 ==="
-
-      - name: 未配置 NPM_TOKEN 警告提示
-        if: env.NPM_TOKEN == ''
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          echo "::warning::未检测到 NPM_TOKEN Secret，跳过 npm 发布阶段。产物已成功在本地打包与校验。"
